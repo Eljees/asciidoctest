@@ -40,7 +40,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             result = run_adoc_tests(path, mode=args.mode, fail_fast=args.fail_fast)
         except (AsciiDocTestFailure, OSError, UnicodeError, SyntaxError) as exc:
-            print(f"{path}: {exc}", file=sys.stderr)
+            source = exc.source if isinstance(exc, AsciiDocTestFailure) else None
+            print(f"{source or path}: {exc}", file=sys.stderr)
             return 1
         passed += result["passed"]
         failed += result["failed"]

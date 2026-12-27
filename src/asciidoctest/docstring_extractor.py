@@ -263,6 +263,7 @@ def _run_adoc_content(
             stats["passed"] += 1
         except AsciiDocTestFailure as e:
             if fail_fast:
+                e.source = name
                 raise
             stats["failed"] += 1
             detail: TestFailureDetail = {

@@ -27,6 +27,7 @@ class AsciiDocTestFailure(AssertionError):
     def __init__(self, message: str, detail: TestFailureDetail | None = None) -> None:
         super().__init__(message)
         self.detail = detail
+        self.source: str | None = None
 
 
 class CustomDocTestRunner(doctest.DocTestRunner):

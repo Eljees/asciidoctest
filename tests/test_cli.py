@@ -58,6 +58,26 @@ def test_failure_handling(
         assert "second failure" not in output.err
 
 
+@pytest.mark.parametrize("flags", [[], ["--fail-fast"], ["--no-fail-fast"]])
+def test_directory_failure_names_document(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], flags: list[str]
+) -> None:
+    (tmp_path / "example.adoc").write_text(
+        "[source,python,test]\n----\nassert True\n----\n", encoding="utf-8"
+    )
+    guide = tmp_path / "guide"
+    guide.mkdir()
+    broken = guide / "example.adoc"
+    broken.write_text(
+        "[source,python,test]\n----\nassert False, 'broken example'\n----\n",
+        encoding="utf-8",
+    )
+    assert main([*flags, str(tmp_path)]) == 1
+    error = capsys.readouterr().err
+    assert error.startswith(f"{broken}: ")
+    assert "broken example" in error
+
+
 def test_shared_state_is_per_file(tmp_path: Path) -> None:
     first = tmp_path / "first.adoc"
     first.write_text(
